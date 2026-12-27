@@ -1,0 +1,162 @@
+.screen-welcome {
+  gap: var(--space-4);
+  /* No dock on Welcome, so no dock clearance dead space. */
+  padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+}
+
+.welcome-language-options {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr;
+}
+
+.welcome-language-option {
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 700;
+  min-height: var(--touch-primary);
+  padding: 0 var(--space-4);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
+}
+
+.welcome-language-option:active {
+  transform: scale(0.98);
+}
+
+.welcome-language-option--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.welcome-language-option:focus-visible,
+.welcome-back:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.welcome-heading {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.welcome-heading .eyebrow {
+  margin: 0;
+}
+
+.welcome-reasons {
+  display: grid;
+  gap: var(--space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.welcome-reasons li {
+  align-items: center;
+  color: var(--text-primary);
+  display: flex;
+  font-size: var(--type-body);
+  gap: var(--space-3);
+  line-height: var(--type-body-line);
+}
+
+.welcome-reasons li::before {
+  background: var(--primary);
+  border-radius: 50%;
+  content: '';
+  flex: 0 0 auto;
+  height: 8px;
+  width: 8px;
+}
+
+.welcome-install-card {
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
+  border-radius: var(--radius-hero);
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+.welcome-install-card h2,
+.welcome-install-card p {
+  margin: 0;
+}
+
+.welcome-steps {
+  display: grid;
+  gap: var(--space-3);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.welcome-steps li {
+  align-items: center;
+  display: flex;
+  font-size: var(--type-body);
+  gap: var(--space-3);
+  line-height: var(--type-body-line);
+  min-height: var(--touch-min);
+}
+
+.welcome-step-number {
+  align-items: center;
+  background: var(--primary-soft);
+  border-radius: 50%;
+  color: var(--primary);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-weight: 700;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.welcome-continue {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  text-align: center;
+}
+
+.welcome-back {
+  align-self: flex-start;
+  background: transparent;
+  border: 0;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .welcome-language-option {
+    transition: none;
+  }
+
+  .welcome-language-option:active {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .welcome-language-option,
+  .welcome-install-card {
+    border: 1px solid ButtonText;
+  }
+}

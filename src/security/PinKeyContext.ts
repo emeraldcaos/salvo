@@ -1,9 +1,10 @@
 import { createContext, useContext } from 'react'
-import type { PinIdentity } from './pinKey'
+import type { PinIdentity, PinProfileRole } from './pinKey'
 
 export interface PinKeyContextValue {
   key: CryptoKey
   profileId: string
+  role: PinProfileRole
 }
 
 const PinKeyContext = createContext<PinKeyContextValue | null>(null)

@@ -7,6 +7,8 @@ export const iconNames = [
   'settings',
   'backspace',
   'check',
+  'exit',
+  'message',
 ] as const
 
 export type IconName = (typeof iconNames)[number]

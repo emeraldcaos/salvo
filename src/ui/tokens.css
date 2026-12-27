@@ -15,43 +15,108 @@
 }
 
 :root {
-  /* Ink ground + surfaces */
-  --ink: #0e1a24;
-  --ink-raised: #162634;
-  --ink-border: #243a4b;
-  --ink-line: #3a566b;
+  /* Color roles: ink ground, tonal surfaces, mint primary, amber caution. */
+  --surface-ground: #0e1a24;
+  --surface-raised: #162634;
+  --surface-raised-2: #1e3447;
+  --surface-inset: #0a141d;
+  --surface-border: #243a4b;
+  --surface-line: #3a566b;
 
-  /* Text */
-  --text: #eaf1f5;
-  --text-muted: #9fb3c2;
-  --text-h: #eaf1f5;
+  --text-primary: #eef3f1;
+  --text-secondary: #a9bdc8;
+  --text-heading: #f4f8f6;
 
-  /* Mint primary */
-  --mint: #5fd3b0;
-  --mint-ink: #06241c;
-  --mint-deep: #12382f;
+  --primary: #5fd3b0;
+  --on-primary: #06241c;
+  --primary-deep: #12382f;
+  --primary-soft: #1a4a3e;
 
-  /* Amber caution */
-  --amber: #f2b84b;
-  --amber-deep: #3a2e12;
-  --amber-muted: #e5d3a6;
-  --amber-border: #5a4719;
+  --caution: #f2b84b;
+  --caution-deep: #3a2e12;
+  --caution-muted: #e5d3a6;
+  --caution-border: #5a4719;
 
-  /* Danger */
   --danger: #e5737a;
   --danger-text: #f4a3a8;
 
-  /* Compat aliases used by existing screens */
-  --bg: var(--ink);
-  --border: var(--ink-border);
-  --accent: var(--mint);
+  /* Compatibility aliases for screens not yet redrawn. */
+  --ink: var(--surface-ground);
+  --ink-raised: var(--surface-raised);
+  --ink-border: var(--surface-border);
+  --ink-line: var(--surface-line);
+  --text: var(--text-primary);
+  --text-muted: var(--text-secondary);
+  --text-h: var(--text-heading);
+  --mint: var(--primary);
+  --mint-ink: var(--on-primary);
+  --mint-deep: var(--primary-deep);
+  --amber: var(--caution);
+  --amber-deep: var(--caution-deep);
+  --amber-muted: var(--caution-muted);
+  --amber-border: var(--caution-border);
+  --bg: var(--surface-ground);
+  --border: var(--surface-border);
+  --accent: var(--primary);
 
-  /* Layout */
   --font: 'Atkinson Hyperlegible', system-ui, sans-serif;
-  --radius-card: 14px;
+
+  /* Type scale */
+  --type-display: 2rem;
+  --type-display-line: 2.375rem;
+  --type-title: 1.5rem;
+  --type-title-line: 1.875rem;
+  --type-headline: 1.1875rem;
+  --type-headline-line: 1.625rem;
+  --type-body: 1.0625rem;
+  --type-body-line: 1.625rem;
+  --type-meta: 0.9375rem;
+  --type-meta-line: 1.375rem;
+  --type-caption: 0.8125rem;
+  --type-caption-line: 1.125rem;
+
+  /* One spacing scale: 4pt base, 8pt rhythm. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-screen: var(--space-6);
+  --space-screen-dense: var(--space-4);
+  --gap: var(--space-3);
+
+  /* Radius system; dock/highlight radii are concentric at a 6px inset. */
+  --radius-hero: 24px;
+  --radius-card: 16px;
   --radius-control: 12px;
-  --radius-pill: 99px;
-  --touch-min: 44px;
-  --space-screen: 20px;
-  --gap: 12px;
+  --radius-dock: 32px;
+  --radius-dock-highlight: 26px;
+  --radius-pill: 999px;
+
+  /* Floating dock geometry: item 56 + 6px padding x2 + borders. */
+  --dock-height: 70px;
+  --dock-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
+  --dock-clearance: calc(var(--dock-height) + var(--dock-bottom) + var(--space-4));
+
+  --touch-min: 48px;
+  --touch-primary: 52px;
+  --touch-keypad: 64px;
+
+  --focus-ring: 3px solid var(--primary);
+  --motion-fast: 140ms;
+  --motion-medium: 180ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --shadow-primary: 0 12px 32px rgb(0 0 0 / 28%);
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --text-primary: #ffffff;
+    --text-heading: #ffffff;
+    --text-secondary: #d5e2eb;
+    --surface-border: #9fb3c2;
+    --surface-line: #c5d4df;
+  }
 }

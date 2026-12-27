@@ -1,12 +1,12 @@
 .ui-card {
-  background: var(--ink-raised);
-  border: 1px solid var(--ink-border);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-card);
   color: inherit;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  padding: 14px;
+  gap: var(--space-2);
+  padding: var(--space-4);
   text-decoration: none;
 }
 
@@ -24,21 +24,23 @@
 }
 
 .ui-card__title {
-  font-size: 17px;
+  font-size: var(--type-headline);
+  line-height: var(--type-headline-line);
   font-weight: 700;
   margin: 0;
 }
 
 .ui-muted {
-  color: var(--text-muted);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  line-height: var(--type-meta-line);
   margin: 0;
 }
 
 .ui-row {
   align-items: center;
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   justify-content: space-between;
 }
 
@@ -48,10 +50,13 @@
   cursor: pointer;
   display: inline-flex;
   font: inherit;
-  font-size: 16px;
+  font-size: var(--type-body);
   justify-content: center;
-  min-height: 48px;
-  padding: 0 16px;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
   text-align: center;
   text-decoration: none;
 }
@@ -70,9 +75,10 @@
   background: var(--mint);
   border: 0;
   color: var(--mint-ink);
-  font-size: 17px;
+  font-size: var(--type-body);
   font-weight: 700;
-  min-height: 52px;
+  min-height: var(--touch-primary);
+  box-shadow: var(--shadow-primary);
 }
 
 .ui-button--ghost {
@@ -93,14 +99,15 @@
 
 .ui-button--compact {
   min-height: var(--touch-min);
-  padding: 0 18px;
+  padding: 0 var(--space-4);
 }
 
 .ui-badge {
   border-radius: var(--radius-pill);
-  font-size: 12px;
+  font-size: var(--type-caption);
+  line-height: var(--type-caption-line);
   font-weight: 700;
-  padding: 3px 10px;
+  padding: var(--space-1) var(--space-3);
   white-space: nowrap;
 }
 
@@ -121,9 +128,9 @@
   color: var(--text);
   cursor: pointer;
   font: inherit;
-  font-size: 14px;
+  font-size: var(--type-meta);
   min-height: var(--touch-min);
-  padding: 6px 14px;
+  padding: var(--space-2) var(--space-4);
 }
 
 .ui-chip:focus-visible {
@@ -139,20 +146,23 @@
 .ui-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .ui-list-row {
   align-items: center;
-  background: var(--ink-raised);
-  border: 1px solid var(--ink-border);
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-border);
   border-radius: var(--radius-card);
   color: inherit;
   display: flex;
-  gap: 10px;
+  gap: var(--space-3);
   justify-content: space-between;
-  min-height: var(--touch-min);
-  padding: 14px;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    transform var(--motion-fast) var(--ease-out);
   text-decoration: none;
   width: 100%;
 }
@@ -163,14 +173,16 @@
 }
 
 .ui-list-row__title {
-  font-size: 17px;
+  font-size: var(--type-headline);
+  line-height: var(--type-headline-line);
   font-weight: 700;
   margin: 0;
 }
 
 .ui-list-row__meta {
-  color: var(--text-muted);
-  font-size: 14px;
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  line-height: var(--type-meta-line);
   margin: 0;
 }
 
@@ -187,7 +199,7 @@
   border-radius: 4px;
   height: 100%;
   max-width: 100%;
-  transition: width 160ms ease-out;
+  transition: width var(--motion-medium) var(--ease-out);
 }
 
 .ui-icon {
@@ -204,13 +216,13 @@
 
 .ui-keypad {
   display: grid;
-  gap: 12px;
+  gap: var(--space-3);
   grid-template-columns: repeat(3, 1fr);
 }
 
 .ui-keypad__key {
   font-size: 22px;
-  min-height: 64px;
+  min-height: var(--touch-keypad);
 }
 
 .ui-keypad__submit {
@@ -250,7 +262,7 @@
 
 .ui-pin-dots {
   display: flex;
-  gap: 14px;
+  gap: var(--space-4);
   justify-content: center;
 }
 
@@ -268,28 +280,30 @@
 }
 
 .ui-screen {
-  background: var(--ink);
-  color: var(--text);
+  background: var(--surface-ground);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   font-family: var(--font);
-  font-size: 16px;
-  gap: var(--gap);
-  line-height: 1.4;
-  min-height: 100%;
-  padding: var(--space-screen);
+  font-size: var(--type-body);
+  gap: var(--space-3);
+  line-height: var(--type-body-line);
+  padding: var(--space-4);
+  padding-bottom: var(--dock-clearance);
 }
 
 .ui-screen h1 {
-  color: var(--text-h);
-  font-size: 26px;
+  color: var(--text-heading);
+  font-size: var(--type-display);
+  line-height: var(--type-display-line);
   font-weight: 700;
   margin: 0;
 }
 
 .ui-screen h2 {
-  color: var(--text-h);
-  font-size: 17px;
+  color: var(--text-heading);
+  font-size: var(--type-headline);
+  line-height: var(--type-headline-line);
   font-weight: 700;
   margin: 0;
 }
@@ -297,22 +311,22 @@
 .ui-gallery {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  gap: var(--space-6);
   margin: 0 auto;
   max-width: 420px;
-  padding: 24px 20px 64px;
+  padding: var(--space-4) var(--space-4) var(--dock-clearance);
   width: 100%;
 }
 
 .ui-gallery__section {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .ui-gallery__swatches {
   display: grid;
-  gap: 8px;
+  gap: var(--space-2);
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
@@ -320,21 +334,48 @@
   border: 1px solid var(--ink-border);
   border-radius: var(--radius-control);
   min-height: 72px;
-  padding: 12px;
+  padding: var(--space-3);
 }
 
 .ui-gallery__icons {
   color: var(--text-muted);
   display: flex;
   flex-wrap: wrap;
-  gap: 16px;
+  gap: var(--space-4);
 }
 
 .ui-gallery__icons span {
   align-items: center;
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  font-size: 12px;
+  gap: var(--space-2);
+  font-size: var(--type-caption);
   min-width: 56px;
+}
+
+.ui-button:active:not(:disabled),
+.ui-chip:active,
+.ui-list-row:active {
+  transform: scale(0.98);
+}
+
+.ui-button--ghost:active:not(:disabled),
+.ui-chip:active,
+.ui-list-row:active {
+  background: var(--surface-raised-2);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-button,
+  .ui-chip,
+  .ui-list-row,
+  .ui-progress__fill {
+    transition: none;
+  }
+
+  .ui-button:active:not(:disabled),
+  .ui-chip:active,
+  .ui-list-row:active {
+    transform: none;
+  }
 }

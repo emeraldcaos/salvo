@@ -1,9 +1,11 @@
 .screen-lock {
   align-items: stretch;
+  /* No dock on Lock, so no dock clearance needed. */
+  padding-bottom: var(--space-4);
 }
 
 .screen-lock__heading {
-  margin-top: 56px;
+  margin-top: var(--space-6);
   text-align: center;
 }
 
@@ -14,7 +16,7 @@
 .screen-lock .ui-pin-dots {
   flex-wrap: wrap;
   justify-content: center;
-  margin: 18px 0;
+  margin: var(--space-3) 0;
   max-width: 100%;
   row-gap: 10px;
 }

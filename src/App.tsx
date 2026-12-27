@@ -5,7 +5,9 @@ import type { Language } from './i18n'
 import { resolveGuardedRoute } from './routing/path'
 import { routes, showsTabBar } from './routing/routes'
 import { navigate, usePath } from './routing/usePath'
+import { HomeScreen } from './screens/HomeScreen'
 import { LockScreen } from './screens/LockScreen'
+import { PlanScreen } from './screens/PlanScreen'
 import { ScreenPlaceholder } from './screens/ScreenPlaceholder'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { WelcomeScreen } from './screens/WelcomeScreen'
@@ -14,13 +16,12 @@ import { hasPinConfiguration } from './security/pinKey'
 import type { PinIdentity } from './security/pinKey'
 import { useAutoLock } from './security/useAutoLock'
 import { TabBar } from './shell/TabBar'
-import { ComponentGallery } from './ui'
+import { ComponentGallery, Icon } from './ui'
 import './App.css'
 import './screens/LockScreen.css'
 
 function App() {
   const {
-    offlineReady: [offlineReady, setOfflineReady],
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
   } = useRegisterSW({ immediate: true })
@@ -82,6 +83,11 @@ function App() {
     }
   }, [requestedPath, activeRoute])
 
+  useEffect(() => {
+    const screen = document.querySelector('.screen-main')
+    if (screen && 'scrollTo' in screen) screen.scrollTo({ top: 0 })
+  }, [activeRoute])
+
   const showTabs = unlocked && showsTabBar(activeRoute)
   const showChrome =
     activeRoute !== routes.lock && activeRoute !== routes.welcome
@@ -108,34 +114,16 @@ function App() {
       )
       break
     case routes.home:
-      screen = (
-        <ScreenPlaceholder
-          title={messages.screens.home.title}
-          description={messages.screens.home.description}
-        />
-      )
+      screen = <HomeScreen messages={messages} />
       break
     case routes.plan:
-      screen = (
-        <ScreenPlaceholder
-          title={messages.screens.plan.title}
-          description={messages.screens.plan.description}
-        />
-      )
+      screen = <PlanScreen messages={messages} />
       break
     case routes.help:
       screen = (
         <ScreenPlaceholder
           title={messages.screens.help.title}
           description={messages.screens.help.description}
-        />
-      )
-      break
-    case routes.alerts:
-      screen = (
-        <ScreenPlaceholder
-          title={messages.screens.alerts.title}
-          description={messages.screens.alerts.description}
         />
       )
       break
@@ -174,7 +162,11 @@ function App() {
     <PinKeyContext.Provider
       value={
         pinIdentity
-          ? { key: pinIdentity.key, profileId: pinIdentity.profileId }
+          ? {
+              key: pinIdentity.key,
+              profileId: pinIdentity.profileId,
+              role: pinIdentity.role,
+            }
           : null
       }
     >
@@ -182,44 +174,38 @@ function App() {
         <div className="switcher-blank" aria-hidden="true" />
       ) : null}
       <div className="app-shell">
-        {showChrome ? (
-          <header className="app-header">
+        <header
+          className={
+            showChrome ? 'app-header' : 'app-header app-header--minimal'
+          }
+        >
+          {showChrome ? (
             <span className="brand">{messages.appName}</span>
-            <div className="header-actions">
-              <div className="language-control">
-                <label htmlFor="shell-language-select">
-                  {messages.languageSwitcher.label}
-                </label>
-                <select
-                  id="shell-language-select"
-                  value={language}
-                  onChange={(event) =>
-                    setLanguage(resolveLanguage(event.target.value))
-                  }
-                >
-                  {languages.map((option) => (
-                    <option key={option} value={option}>
-                      {messages.languageSwitcher.languages[option]}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <a
-                className="quick-exit"
-                href={`${import.meta.env.BASE_URL}neutral.html`}
-                onClick={(event) => {
-                  event.preventDefault()
-                  window.location.replace(
-                    `${import.meta.env.BASE_URL}neutral.html`,
-                  )
-                }}
+          ) : null}
+          <div className="header-actions">
+            {showChrome ? (
+              <div
+                className="language-toggle"
+                role="group"
+                aria-label={messages.languageSwitcher.label}
               >
-                {messages.quickExit}
-              </a>
-            </div>
-          </header>
-        ) : (
-          <div className="app-header app-header--minimal">
+                {languages.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={language === option}
+                    className={
+                      language === option
+                        ? 'language-toggle__option language-toggle__option--active'
+                        : 'language-toggle__option'
+                    }
+                    onClick={() => setLanguage(option)}
+                  >
+                    {option === 'en' ? 'EN' : 'ES'}
+                  </button>
+                ))}
+              </div>
+            ) : null}
             <a
               className="quick-exit"
               href={`${import.meta.env.BASE_URL}neutral.html`}
@@ -230,39 +216,29 @@ function App() {
                 )
               }}
             >
+              <Icon name="exit" />
               {messages.quickExit}
             </a>
           </div>
-        )}
+        </header>
 
-        {(offlineReady || needRefresh) && (
+        {needRefresh && (
           <aside className="pwa-notice" role="status">
-            <p>
-              {needRefresh
-                ? messages.pwa.updateAvailable
-                : messages.pwa.offlineReady}
-            </p>
+            <p>{messages.pwa.updateAvailable}</p>
             <div className="pwa-actions">
-              {needRefresh && (
-                <button
-                  className="update-button"
-                  type="button"
-                  onClick={() => void updateServiceWorker(true)}
-                >
-                  {messages.pwa.updateNow}
-                </button>
-              )}
+              <button
+                className="update-button"
+                type="button"
+                onClick={() => void updateServiceWorker(true)}
+              >
+                {messages.pwa.updateNow}
+              </button>
               <button
                 className="dismiss-button"
                 type="button"
-                onClick={() => {
-                  setNeedRefresh(false)
-                  setOfflineReady(false)
-                }}
+                onClick={() => setNeedRefresh(false)}
               >
-                {needRefresh
-                  ? messages.pwa.dismissUpdate
-                  : messages.pwa.dismissOffline}
+                {messages.pwa.dismissUpdate}
               </button>
             </div>
           </aside>
@@ -278,7 +254,6 @@ function App() {
                 home: messages.nav.home,
                 plan: messages.nav.plan,
                 help: messages.nav.help,
-                alerts: messages.nav.alerts,
                 rights: messages.nav.rights,
                 settings: messages.nav.settings,
               }}

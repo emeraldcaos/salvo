@@ -47,18 +47,13 @@ describe('PinAccess', () => {
     )
 
     expect(
-      screen.getByRole('heading', { name: 'Unlock your PIN key' }),
+      screen.getByRole('heading', { name: 'Enter your PIN' }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('PIN')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Unlock' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('PIN')).not.toBeInTheDocument()
     expect(
-      screen.queryByText('Your PIN cannot be recovered if you forget it.'),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText(/does not encrypt app content yet/),
-    ).not.toBeInTheDocument()
-    expect(
-      screen.queryByText(/After five incorrect PINs/),
+      screen.queryByText(/cannot be recovered/),
     ).not.toBeInTheDocument()
   })
 
@@ -106,7 +101,7 @@ describe('PinAccess', () => {
     )
 
     expect(
-      screen.getByText('Key unlocked in memory for this session.'),
+      screen.getByText('Unlocked for this session.'),
     ).toBeInTheDocument()
     fireEvent.click(screen.getByRole('button', { name: 'Manage second PIN' }))
     fireEvent.change(screen.getByLabelText('Second PIN'), {

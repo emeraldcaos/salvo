@@ -62,6 +62,20 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   check: <path d="M5 12.5l4.5 4.5L19 7.5" strokeWidth="2.4" />,
+  exit: (
+    <>
+      <path d="M14 4H7a3 3 0 0 0-3 3v10a3 3 0 0 0 3 3h7" />
+      <path d="M10 12h10" />
+      <path d="M16 8l4 4-4 4" />
+    </>
+  ),
+  message: (
+    <>
+      <path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H9l-5 4z" />
+      <path d="M8 9h8" />
+      <path d="M8 12h5" />
+    </>
+  ),
 }
 
 type IconProps = SVGProps<SVGSVGElement> & {

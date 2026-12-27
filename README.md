@@ -33,7 +33,7 @@ Shared tokens and components live in `src/ui/`. The app uses an ink ground, mint
 
 ## Routing
 
-Client-side routes live under `src/routing/`. First run opens `/welcome`. A configured but locked session is forced to `/lock` from any path. After unlock, the six-tab bar navigates Home, Plan, Help, Alerts, Rights, and Settings. `/verifier` is a hidden route and is not in the tab bar. Offline navigations fall back to `index.html` through the service worker.
+Client-side routes live under `src/routing/`. First run opens `/welcome`. A configured but locked session is forced to `/lock` from any path. After unlock, the five-tab bar navigates Home, Plan, Help, Rights, and Settings. `/verifier` is a hidden route and is not in the tab bar. Offline navigations fall back to `index.html` through the service worker.
 
 ## Lock screen
 

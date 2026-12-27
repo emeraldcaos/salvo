@@ -6,7 +6,6 @@ export const routes = {
   home: '/home',
   plan: '/plan',
   help: '/help',
-  alerts: '/alerts',
   rights: '/rights',
   settings: '/settings',
   verifier: '/verifier',
@@ -15,7 +14,7 @@ export const routes = {
 
 export type AppRoute = (typeof routes)[keyof typeof routes]
 
-export type TabId = 'home' | 'plan' | 'help' | 'alerts' | 'rights' | 'settings'
+export type TabId = 'home' | 'plan' | 'help' | 'rights' | 'settings'
 
 export interface TabDefinition {
   id: TabId
@@ -27,7 +26,6 @@ export const tabBar: readonly TabDefinition[] = [
   { id: 'home', path: routes.home, icon: 'home' },
   { id: 'plan', path: routes.plan, icon: 'plan' },
   { id: 'help', path: routes.help, icon: 'help' },
-  { id: 'alerts', path: routes.alerts, icon: 'alerts' },
   { id: 'rights', path: routes.rights, icon: 'rights' },
   { id: 'settings', path: routes.settings, icon: 'settings' },
 ] as const

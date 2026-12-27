@@ -11,6 +11,8 @@ import {
 } from './pinKey'
 import { EncryptedToolkitStore } from './encryptedToolkitStore'
 import type { PinIdentity } from './pinKey'
+import { Keypad, PinDots } from '../ui'
+import './PinAccess.css'
 
 interface PinAccessProps {
   messages: LocaleMessages['pin']
@@ -18,8 +20,12 @@ interface PinAccessProps {
   onIdentityChange: (identity: PinIdentity | null) => void
 }
 
+type SetupPhase = 'create' | 'confirm'
+
 function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
   const [configured, setConfigured] = useState(hasPinConfiguration)
+  const [phase, setPhase] = useState<SetupPhase>('create')
+  const [firstPin, setFirstPin] = useState('')
   const [pin, setPin] = useState('')
   const [feedback, setFeedback] = useState('')
   const [isWorking, setIsWorking] = useState(false)
@@ -34,6 +40,8 @@ function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
   const [decoySucceeded, setDecoySucceeded] = useState(false)
   const [isConfiguringDecoy, setIsConfiguringDecoy] = useState(false)
   const remainingSeconds = Math.ceil(Math.max(0, lockedUntil - clockNow) / 1000)
+  const keypadDisabled = isWorking || remainingSeconds > 0
+  const canSubmit = pin.length === PIN_LENGTH && !keypadDisabled
 
   useEffect(() => {
     if (remainingSeconds === 0) return
@@ -45,20 +53,23 @@ function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
     return () => window.clearInterval(timer)
   }, [lockedUntil, remainingSeconds])
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    if (isWorking || remainingSeconds > 0) return
+  function resetSetup() {
+    setPhase('create')
+    setFirstPin('')
+    setPin('')
+  }
 
+  async function finishWithPin(candidate: string) {
     setIsWorking(true)
     setFeedback('')
     try {
       const result = configured
-        ? await unlockPinKey(pin)
-        : await createPinKey(pin)
+        ? await unlockPinKey(candidate)
+        : await createPinKey(candidate)
 
       if (result.ok) {
         setConfigured(true)
-        setPin('')
+        resetSetup()
         const store = await EncryptedToolkitStore.open(result.key, {
           profileId: result.profileId,
           role: result.role,
@@ -69,7 +80,7 @@ function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
         return
       }
 
-      setPin('')
+      resetSetup()
       if (result.reason === 'already-configured') setConfigured(true)
       if (result.reason === 'not-configured') setConfigured(false)
       if ((result.retryAfterMs ?? 0) > 0) {
@@ -91,11 +102,42 @@ function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
       }
       setFeedback(errorCopy[result.reason])
     } catch {
-      setPin('')
+      resetSetup()
       setFeedback(messages.unavailable)
     } finally {
       setIsWorking(false)
     }
+  }
+
+  function handleSubmit() {
+    if (!canSubmit) return
+    if (!configured && phase === 'create') {
+      setFirstPin(pin)
+      setPin('')
+      setPhase('confirm')
+      setFeedback('')
+      return
+    }
+    if (!configured && phase === 'confirm' && pin !== firstPin) {
+      resetSetup()
+      setFeedback(messages.pinMismatch)
+      return
+    }
+    void finishWithPin(pin)
+  }
+
+  function handleDigit(digit: string) {
+    if (keypadDisabled) return
+    setFeedback('')
+    setPin((current) =>
+      current.length >= PIN_LENGTH ? current : `${current}${digit}`,
+    )
+  }
+
+  function handleDelete() {
+    if (keypadDisabled) return
+    setFeedback('')
+    setPin((current) => current.slice(0, -1))
   }
 
   async function handleDecoySubmit(event: FormEvent<HTMLFormElement>) {
@@ -136,144 +178,142 @@ function PinAccess({ messages, identity, onIdentityChange }: PinAccessProps) {
     }
   }
 
-  return (
-    <section className="pin-access" aria-labelledby="pin-access-title">
-      <h2 id="pin-access-title">
-        {identity
-          ? messages.activeTitle
-          : configured
-            ? messages.unlockTitle
-            : messages.setupTitle}
-      </h2>
-      {identity ? (
-        <>
-          <div className="pin-status">
-            <p role="status">{messages.unlocked}</p>
-            <button
-              className="pin-action"
-              type="button"
-              onClick={() => onIdentityChange(null)}
-            >
-              {messages.lockAction}
-            </button>
-          </div>
-          <div className="decoy-setup">
-            <button
-              className="pin-secondary-action"
-              type="button"
-              aria-expanded={showDecoyForm}
-              onClick={() => {
-                setShowDecoyForm((visible) => !visible)
-                setDecoyFeedback('')
-              }}
-            >
-              {messages.setupDecoyAction}
-            </button>
-            {showDecoyForm && (
-              <form className="decoy-form" onSubmit={handleDecoySubmit}>
-                <h3>{messages.decoyPinTitle}</h3>
-                <p>{messages.decoyPinHint}</p>
-                <label htmlFor="decoy-pin">{messages.decoyPinLabel}</label>
-                <input
-                  id="decoy-pin"
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="new-password"
-                  pattern={`[0-9]{${PIN_LENGTH}}`}
-                  minLength={PIN_LENGTH}
-                  maxLength={PIN_LENGTH}
-                  required
-                  value={decoyPin}
-                  onChange={(event) => setDecoyPin(event.target.value)}
-                />
-                <label htmlFor="confirm-decoy-pin">
-                  {messages.confirmDecoyPinLabel}
-                </label>
-                <input
-                  id="confirm-decoy-pin"
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="new-password"
-                  pattern={`[0-9]{${PIN_LENGTH}}`}
-                  minLength={PIN_LENGTH}
-                  maxLength={PIN_LENGTH}
-                  required
-                  value={confirmDecoyPin}
-                  onChange={(event) => setConfirmDecoyPin(event.target.value)}
-                />
-                <button
-                  className="pin-action"
-                  type="submit"
-                  disabled={isConfiguringDecoy}
-                >
-                  {messages.setupDecoyAction}
-                </button>
-              </form>
-            )}
-            {decoyFeedback && (
-              <p
-                className="pin-feedback"
-                role={decoySucceeded ? 'status' : 'alert'}
-              >
-                {decoyFeedback}
-              </p>
-            )}
-          </div>
-        </>
-      ) : (
-        <>
-          {!configured && (
-            <>
-              <p className="pin-notice">{messages.recoveryWarning}</p>
-              <p className="pin-notice">{messages.scopeNote}</p>
-              <p className="pin-notice">{messages.securityNote}</p>
-              <p className="pin-notice">{messages.retryPolicy}</p>
-            </>
-          )}
-          <form
-            className="pin-form"
-            onSubmit={(event) => void handleSubmit(event)}
+  if (identity) {
+    return (
+      <section className="pin-access" aria-labelledby="pin-access-title">
+        <h2 id="pin-access-title">{messages.activeTitle}</h2>
+        <div className="pin-status">
+          <p role="status">{messages.unlocked}</p>
+          <button
+            className="pin-action"
+            type="button"
+            onClick={() => onIdentityChange(null)}
           >
-            <div className="pin-form-row">
-              <div className="pin-field">
-                <label htmlFor="pin-input">{messages.inputLabel}</label>
-                <input
-                  id="pin-input"
-                  type="password"
-                  inputMode="numeric"
-                  autoComplete="off"
-                  pattern={`[0-9]{${PIN_LENGTH}}`}
-                  minLength={PIN_LENGTH}
-                  maxLength={PIN_LENGTH}
-                  required
-                  value={pin}
-                  aria-describedby="pin-guidance"
-                  onChange={(event) => setPin(event.target.value)}
-                />
-              </div>
+            {messages.lockAction}
+          </button>
+        </div>
+        <div className="decoy-setup">
+          <button
+            className="pin-secondary-action"
+            type="button"
+            aria-expanded={showDecoyForm}
+            onClick={() => {
+              setShowDecoyForm((visible) => !visible)
+              setDecoyFeedback('')
+            }}
+          >
+            {messages.setupDecoyAction}
+          </button>
+          {showDecoyForm && (
+            <form className="decoy-form" onSubmit={handleDecoySubmit}>
+              <h3>{messages.decoyPinTitle}</h3>
+              <p>{messages.decoyPinHint}</p>
+              <label htmlFor="decoy-pin">{messages.decoyPinLabel}</label>
+              <input
+                id="decoy-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                pattern={`[0-9]{${PIN_LENGTH}}`}
+                minLength={PIN_LENGTH}
+                maxLength={PIN_LENGTH}
+                required
+                value={decoyPin}
+                onChange={(event) => setDecoyPin(event.target.value)}
+              />
+              <label htmlFor="confirm-decoy-pin">
+                {messages.confirmDecoyPinLabel}
+              </label>
+              <input
+                id="confirm-decoy-pin"
+                type="password"
+                inputMode="numeric"
+                autoComplete="new-password"
+                pattern={`[0-9]{${PIN_LENGTH}}`}
+                minLength={PIN_LENGTH}
+                maxLength={PIN_LENGTH}
+                required
+                value={confirmDecoyPin}
+                onChange={(event) => setConfirmDecoyPin(event.target.value)}
+              />
               <button
                 className="pin-action"
                 type="submit"
-                disabled={isWorking || remainingSeconds > 0}
+                disabled={isConfiguringDecoy}
               >
-                {configured ? messages.unlockAction : messages.createAction}
+                {messages.setupDecoyAction}
               </button>
-            </div>
-            <p id="pin-guidance" className="pin-guidance">
-              {messages.inputHint}
-            </p>
-          </form>
-          {remainingSeconds > 0 && (
-            <p className="pin-feedback" role="status">
-              {messages.lockout.replace('{seconds}', String(remainingSeconds))}
+            </form>
+          )}
+          {decoyFeedback && (
+            <p
+              className="pin-feedback"
+              role={decoySucceeded ? 'status' : 'alert'}
+            >
+              {decoyFeedback}
             </p>
           )}
-          {feedback && (
-            <p className="pin-feedback" role="alert">
-              {feedback}
-            </p>
-          )}
-        </>
+        </div>
+      </section>
+    )
+  }
+
+  const title = configured
+    ? messages.unlockTitle
+    : phase === 'confirm'
+      ? messages.confirmTitle
+      : messages.setupTitle
+  const hint = configured
+    ? messages.inputHint
+    : phase === 'confirm'
+      ? messages.confirmHint
+      : messages.createHint
+
+  return (
+    <section
+      className="pin-access pin-access--keypad"
+      aria-labelledby="pin-access-title"
+    >
+      <div className="pin-access__heading">
+        <h2 id="pin-access-title">{title}</h2>
+        <p className="pin-access__hint">{hint}</p>
+        {!configured && phase === 'create' && (
+          <p className="pin-access__warning">{messages.recoveryWarning}</p>
+        )}
+      </div>
+
+      <PinDots
+        filled={pin.length}
+        total={PIN_LENGTH}
+        label={messages.pinDotsLabel.replace('{count}', String(pin.length))}
+      />
+
+      <Keypad
+        deleteLabel={messages.deleteLabel}
+        disabled={keypadDisabled}
+        onDigit={handleDigit}
+        onDelete={handleDelete}
+        canSubmit={canSubmit}
+        submitLabel={configured ? messages.unlockAction : messages.createAction}
+        onSubmit={handleSubmit}
+      />
+
+      {remainingSeconds > 0 && (
+        <p className="pin-feedback pin-feedback--center" role="status">
+          {messages.lockout.replace('{seconds}', String(remainingSeconds))}
+        </p>
+      )}
+      {feedback && remainingSeconds === 0 && (
+        <p className="pin-feedback pin-feedback--center" role="alert">
+          {feedback}
+        </p>
+      )}
+
+      {!configured && (
+        <details className="pin-access__details">
+          <summary>{messages.detailsLabel}</summary>
+          <p>{messages.detailsNote}</p>
+        </details>
       )}
     </section>
   )

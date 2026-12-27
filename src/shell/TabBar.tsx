@@ -24,7 +24,6 @@ export function TabBar({ activePath, navLabel, labels }: TabBarProps) {
             className={['tab-bar__item', active ? 'tab-bar__item--active' : '']
               .filter(Boolean)
               .join(' ')}
-            aria-label={labels[tab.id]}
             aria-current={active ? 'page' : undefined}
             onClick={(event) => {
               event.preventDefault()
@@ -32,6 +31,7 @@ export function TabBar({ activePath, navLabel, labels }: TabBarProps) {
             }}
           >
             <Icon name={tab.icon} />
+            <span className="tab-bar__label">{labels[tab.id]}</span>
           </a>
         )
       })}

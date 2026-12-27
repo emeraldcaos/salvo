@@ -29,11 +29,22 @@ vi.mock('virtual:pwa-register/react', () => ({
   }),
 }))
 
+async function enterPinOnKeypad(pin: string) {
+  for (const digit of pin) {
+    fireEvent.click(screen.getByRole('button', { name: digit }))
+  }
+  fireEvent.click(screen.getByRole('button', { name: 'Create PIN' }))
+}
+
 async function createPinFromWelcome(pin = '123456') {
-  fireEvent.change(screen.getByLabelText('PIN'), {
-    target: { value: pin },
-  })
-  fireEvent.click(screen.getByRole('button', { name: 'Create key' }))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Continue in this browser' }),
+  )
+  await enterPinOnKeypad(pin)
+  expect(
+    screen.getByRole('heading', { name: 'Enter it again' }),
+  ).toBeInTheDocument()
+  await enterPinOnKeypad(pin)
   await waitFor(() => {
     expect(screen.getByRole('heading', { name: 'Home' })).toBeInTheDocument()
   })
@@ -80,36 +91,53 @@ describe('App', () => {
     render(<App />)
 
     expect(
-      screen.getByRole('heading', { name: 'Clear support starts here.' }),
+      screen.getByRole('heading', {
+        name: 'First, add this to your home screen',
+      }),
     ).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('en')
   })
 
-  it('shows the PIN limits and explains the key scope', () => {
+  it('leads with install steps, then keypad PIN creation', () => {
+    pwaState.offlineReady = true
     const { container } = render(<App />)
     const view = within(container)
 
     expect(
-      view.getByRole('heading', { name: 'Create your PIN key' }),
+      view.getByRole('heading', {
+        name: 'First, add this to your home screen',
+      }),
     ).toBeInTheDocument()
-    expect(view.getByLabelText('PIN')).toHaveAttribute('pattern', '[0-9]{6}')
+    expect(view.getByText(/Works offline/)).toBeInTheDocument()
     expect(
-      view.getByText(/does not encrypt app content yet/),
+      view.queryByText('This app is ready to use offline.'),
+    ).not.toBeInTheDocument()
+    expect(view.queryByRole('combobox')).not.toBeInTheDocument()
+
+    fireEvent.click(
+      view.getByRole('button', { name: 'Continue in this browser' }),
+    )
+    expect(
+      view.getByRole('heading', { name: 'Create your PIN' }),
     ).toBeInTheDocument()
-    expect(view.getByText(/resets the delay/)).toBeInTheDocument()
+    expect(view.getByText(/cannot be recovered/)).toBeInTheDocument()
+    expect(view.getByRole('button', { name: '1' })).toBeInTheDocument()
+    expect(view.queryByLabelText('PIN')).not.toBeInTheDocument()
   })
 
   it('switches all visible copy to Spanish', () => {
     render(<App />)
 
-    fireEvent.change(screen.getByLabelText('Language'), {
-      target: { value: 'es' },
-    })
+    fireEvent.click(screen.getByRole('button', { name: 'Español' }))
 
     expect(
-      screen.getByRole('heading', { name: 'El apoyo claro empieza aquí.' }),
+      screen.getByRole('heading', {
+        name: 'Primero, agrégala a tu pantalla de inicio',
+      }),
     ).toBeInTheDocument()
-    expect(screen.getByLabelText('Idioma')).toBeInTheDocument()
+    expect(
+      screen.getByRole('button', { name: 'Continuar en este navegador' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Salida rápida' })).toHaveAttribute(
       'href',
       '/neutral.html',
@@ -154,24 +182,24 @@ describe('App', () => {
     expect(pwaState.updateServiceWorker).toHaveBeenCalledWith(true)
   })
 
-  it('shows the six-tab bar with accessible names after unlock', async () => {
+  it('shows the five-tab bar with accessible names after unlock', async () => {
     render(<App />)
     await createPinFromWelcome()
 
     const nav = screen.getByRole('navigation', { name: 'Main' })
-    for (const name of [
-      'Home',
-      'Plan',
-      'Help',
-      'Alerts',
-      'Rights',
-      'Settings',
-    ]) {
+    for (const name of ['Home', 'Plan', 'Help', 'Rights', 'Settings']) {
       expect(within(nav).getByRole('link', { name })).toBeInTheDocument()
     }
 
+    expect(within(nav).queryByRole('link', { name: 'Alerts' })).toBeNull()
+
     fireEvent.click(within(nav).getByRole('link', { name: 'Plan' }))
     expect(screen.getByRole('heading', { name: 'Plan' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('button', {
+        name: /Emergency contacts: To do/,
+      }),
+    ).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: 'Plan' })).toHaveAttribute(
       'aria-current',
       'page',

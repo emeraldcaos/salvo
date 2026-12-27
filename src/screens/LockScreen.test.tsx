@@ -82,7 +82,7 @@ describe('LockScreen', () => {
         await waitFor(() => {
           expect(screen.getByRole('button', { name: '1' })).not.toBeDisabled()
           expect(
-            screen.getByText('That PIN did not unlock the key. Try again.'),
+            screen.getByText('That PIN did not work. Try again.'),
           ).toBeInTheDocument()
         })
       }

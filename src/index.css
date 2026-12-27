@@ -1,11 +1,13 @@
 @import './ui/tokens.css';
 
 :root {
-  background: var(--bg);
-  color: var(--text);
+  background: #08121a;
+  color: var(--text-primary);
   font-family: var(--font);
+  font-size: var(--type-body);
   font-synthesis: none;
   font-weight: 400;
+  line-height: var(--type-body-line);
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -15,17 +17,31 @@
   box-sizing: border-box;
 }
 
+html,
+body,
+#root {
+  height: 100%;
+}
+
 body {
+  background: #08121a;
   margin: 0;
   min-width: 320px;
-  min-height: 100vh;
-  background: var(--bg);
+  /* The document never scrolls; only .screen-main does. This keeps the
+     fixed dock pinned on iOS Safari, where body scroll/bounce and URL-bar
+     resizing otherwise make fixed elements lag or drift. */
+  overflow: hidden;
+  overscroll-behavior: none;
+  position: fixed;
+  inset: 0;
+  width: 100%;
 }
 
 #root {
+  background: var(--surface-ground);
+  border-inline: 1px solid var(--surface-border);
   margin: 0 auto;
-  max-width: 1126px;
-  min-height: 100vh;
+  max-width: 640px;
 }
 
 h1,
@@ -34,7 +50,14 @@ p {
 }
 
 h1 {
-  color: var(--text-h);
-  font-size: 48px;
+  color: var(--text-heading);
+  font-size: var(--type-display);
   font-weight: 700;
+  line-height: var(--type-display-line);
+}
+
+button,
+input,
+select {
+  font-family: inherit;
 }

@@ -1,0 +1,188 @@
+.pin-access {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  text-align: left;
+  width: 100%;
+}
+
+.pin-access h2 {
+  color: var(--text-heading);
+  font-size: var(--type-title);
+  line-height: var(--type-title-line);
+  margin: 0;
+}
+
+.pin-access--keypad {
+  align-items: stretch;
+  gap: var(--space-4);
+  margin: 0 auto;
+  max-width: 360px;
+}
+
+.pin-access__heading {
+  display: grid;
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.pin-access__hint {
+  color: var(--text-secondary);
+  font-size: var(--type-body);
+  line-height: var(--type-body-line);
+  margin: 0;
+}
+
+.pin-access__warning {
+  color: var(--caution-muted);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  line-height: var(--type-meta-line);
+  margin: 0;
+}
+
+.pin-access--keypad .ui-pin-dots {
+  justify-content: center;
+}
+
+.pin-access--keypad .ui-keypad {
+  width: 100%;
+}
+
+.pin-access__details {
+  color: var(--text-secondary);
+  font-size: var(--type-meta);
+  line-height: var(--type-meta-line);
+  text-align: center;
+}
+
+.pin-access__details summary {
+  align-items: center;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 700;
+  justify-content: center;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.pin-access__details summary:focus-visible {
+  border-radius: var(--radius-control);
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.pin-access__details p {
+  margin: 0;
+}
+
+.pin-feedback {
+  font-size: var(--type-meta);
+  line-height: var(--type-meta-line);
+  margin: 0;
+}
+
+.pin-feedback--center {
+  text-align: center;
+}
+
+.pin-feedback[role='alert'] {
+  color: var(--danger-text);
+  font-weight: 700;
+}
+
+.pin-feedback[role='status'] {
+  color: var(--caution);
+}
+
+.pin-status {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.pin-status p {
+  margin: 0;
+}
+
+.pin-action,
+.pin-secondary-action {
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+}
+
+.pin-action {
+  background: var(--primary);
+  border: 2px solid var(--primary);
+  color: var(--on-primary);
+}
+
+.pin-secondary-action {
+  background: transparent;
+  border: 1px solid var(--surface-line);
+  color: var(--text-primary);
+}
+
+.pin-action:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.pin-action:focus-visible,
+.pin-secondary-action:focus-visible,
+.decoy-form input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+.decoy-setup {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.decoy-form {
+  display: grid;
+  gap: var(--space-2);
+  width: 100%;
+}
+
+.decoy-form h3,
+.decoy-form p {
+  margin: 0;
+}
+
+.decoy-form label {
+  color: var(--text-heading);
+  font-size: var(--type-meta);
+  font-weight: 700;
+}
+
+.decoy-form input {
+  background: var(--surface-raised);
+  border: 2px solid var(--surface-line);
+  border-radius: var(--radius-control);
+  color: var(--text-heading);
+  font: inherit;
+  font-size: var(--type-headline);
+  letter-spacing: 0.15em;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-3);
+  width: 100%;
+}
+
+@media (forced-colors: active) {
+  .pin-action,
+  .pin-secondary-action,
+  .decoy-form input {
+    border: 1px solid ButtonText;
+  }
+}
