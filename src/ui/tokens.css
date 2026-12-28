@@ -95,10 +95,7 @@
   --radius-dock-highlight: 26px;
   --radius-pill: 999px;
 
-  /* Floating dock geometry: item 56 + 6px padding x2 + borders. */
-  --dock-height: 70px;
-  --dock-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
-  --dock-clearance: calc(var(--dock-height) + var(--dock-bottom) + var(--space-4));
+  /* Dock is an in-flow shell footer now; no clearance tokens needed. */
 
   --touch-min: 48px;
   --touch-primary: 52px;

@@ -1,7 +1,9 @@
 import { Muted } from '../ui'
 
 type ScreenPlaceholderProps = {
-  title: string
+  // Tab screens get their h1 from the top toolbar (short nav label), so
+  // they pass no title; non-tab routes (verifier) still title themselves.
+  title?: string
   description: string
 }
 
@@ -11,7 +13,7 @@ export function ScreenPlaceholder({
 }: ScreenPlaceholderProps) {
   return (
     <main className="ui-screen screen-main">
-      <h1>{title}</h1>
+      {title ? <h1>{title}</h1> : null}
       <Muted>{description}</Muted>
     </main>
   )

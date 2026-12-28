@@ -1,16 +1,22 @@
+/* In-flow footer of the flex shell, visually floating via margin, radius
+   and shadow. Deliberately NOT position:fixed: fixed + iOS Safari's
+   dynamic toolbar put the dock below/behind the toolbar on long pages.
+   As a flex child of the svh-sized shell it is always rendered. */
 .tab-bar {
   background: var(--surface-raised);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-dock);
-  display: flex;
-  bottom: var(--dock-bottom);
   box-shadow: 0 12px 32px rgb(0 0 0 / 36%);
+  display: flex;
+  flex: 0 0 auto;
   gap: var(--space-1);
-  left: 50%;
+  /* Small float gap: 8px normally; on notched phones the home indicator
+     sits inside the safe area, so only safe-area minus 22px is needed
+     (34px inset -> 12px visual gap) instead of stacking both. */
+  margin: var(--space-2) var(--space-3)
+    max(var(--space-2), calc(env(safe-area-inset-bottom, 0px) - 22px));
   padding: 6px;
-  position: fixed;
-  transform: translateX(-50%);
-  width: min(calc(100% - var(--space-6)), 616px);
+  position: relative;
   z-index: 50;
 }
 
@@ -29,13 +35,11 @@
   text-decoration: none;
   transition:
     background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
+    color var(--motion-fast) var(--ease-out);
 }
 
 .tab-bar__item:active {
   background: var(--surface-raised-2);
-  transform: scale(0.98);
 }
 
 .tab-bar__item:focus-visible {

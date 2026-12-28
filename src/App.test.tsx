@@ -13,20 +13,8 @@ import { createPinKey } from './security/pinKey'
 import { navigate } from './routing/usePath'
 import { routes } from './routing/routes'
 
-const pwaState = vi.hoisted(() => ({
-  offlineReady: false,
-  needRefresh: false,
-  setOfflineReady: vi.fn(),
-  setNeedRefresh: vi.fn(),
-  updateServiceWorker: vi.fn(),
-}))
-
 vi.mock('virtual:pwa-register/react', () => ({
-  useRegisterSW: () => ({
-    offlineReady: [pwaState.offlineReady, pwaState.setOfflineReady],
-    needRefresh: [pwaState.needRefresh, pwaState.setNeedRefresh],
-    updateServiceWorker: pwaState.updateServiceWorker,
-  }),
+  useRegisterSW: () => ({}),
 }))
 
 async function enterPinOnKeypad(pin: string) {
@@ -62,8 +50,6 @@ async function unlockWithKeypad(pin = '123456') {
 
 describe('App', () => {
   beforeEach(() => {
-    pwaState.offlineReady = false
-    pwaState.needRefresh = false
     localStorage.clear()
     window.history.replaceState(null, '', '/')
     vi.clearAllMocks()
@@ -99,7 +85,6 @@ describe('App', () => {
   })
 
   it('leads with install steps, then keypad PIN creation', () => {
-    pwaState.offlineReady = true
     const { container } = render(<App />)
     const view = within(container)
 
@@ -170,16 +155,15 @@ describe('App', () => {
     expect(resolveLanguage('zh-Hans')).toBe('en')
   })
 
-  it('waits for confirmation before activating an update', () => {
-    pwaState.needRefresh = true
+  it('shows no offline or update popup', () => {
     render(<App />)
 
     expect(
-      screen.getByText('An update is ready to install.'),
-    ).toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'Update now' }))
-
-    expect(pwaState.updateServiceWorker).toHaveBeenCalledWith(true)
+      screen.queryByText('This app is ready to use offline.'),
+    ).not.toBeInTheDocument()
+    expect(
+      screen.queryByText('An update is ready to install.'),
+    ).not.toBeInTheDocument()
   })
 
   it('shows the five-tab bar with accessible names after unlock', async () => {
@@ -193,17 +177,96 @@ describe('App', () => {
 
     expect(within(nav).queryByRole('link', { name: 'Alerts' })).toBeNull()
 
+    // Section name is the short nav label, as h1 in the top toolbar;
+    // no large in-content title/subtitle block remains.
+    const header = document.querySelector('.app-header')
+    expect(header).toBeTruthy()
+    expect(
+      within(header as HTMLElement).getByRole('heading', { name: 'Home' }),
+    ).toBeInTheDocument()
+    expect(
+      screen.queryByText('Your plan, kept on this phone.'),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Quick exit' })).toBeInTheDocument()
+
     fireEvent.click(within(nav).getByRole('link', { name: 'Plan' }))
     expect(screen.getByRole('heading', { name: 'Plan' })).toBeInTheDocument()
+    expect(
+      screen.queryByText('A calm checklist for your family.'),
+    ).not.toBeInTheDocument()
     expect(
       await screen.findByRole('button', {
         name: /Emergency contacts: To do/,
       }),
     ).toBeInTheDocument()
-    expect(within(nav).getByRole('link', { name: 'Plan' })).toHaveAttribute(
+
+    for (const [tab, description] of [
+      ['Help', 'The local help directory will live here.'],
+      ['Rights', 'Rights scripts and the officer card will live here.'],
+      ['Settings', 'PIN, wipe, and privacy controls will live here.'],
+    ] as const) {
+      fireEvent.click(within(nav).getByRole('link', { name: tab }))
+      expect(
+        within(header as HTMLElement).getByRole('heading', { name: tab }),
+      ).toBeInTheDocument()
+      expect(screen.getByText(description)).toBeInTheDocument()
+      expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1)
+    }
+    expect(within(nav).getByRole('link', { name: 'Settings' })).toHaveAttribute(
       'aria-current',
       'page',
     )
+
+    // Language lives in Settings, not the header; quick exit keeps its
+    // full visible label.
+    expect(
+      within(header as HTMLElement).queryByRole('button', { name: 'EN' }),
+    ).not.toBeInTheDocument()
+    expect(
+      within(header as HTMLElement).queryByRole('button', { name: 'ES' }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByText('Quick exit')).toBeInTheDocument()
+    const english = screen.getByRole('button', { name: 'English' })
+    expect(english).toHaveAttribute('aria-pressed', 'true')
+    fireEvent.click(screen.getByRole('button', { name: 'Español' }))
+    expect(
+      within(header as HTMLElement).getByRole('heading', { name: 'Ajustes' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Español' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    )
+    expect(localStorage.getItem('salvo-language')).toBe('es')
+  })
+
+  it('remounts the scroll container on tab change so screens cannot ghost', async () => {
+    render(<App />)
+    await createPinFromWelcome()
+
+    const homeScroll = document.querySelector('.screen-main')
+    expect(homeScroll).toBeTruthy()
+
+    const nav = screen.getByRole('navigation', { name: 'Main' })
+    fireEvent.click(within(nav).getByRole('link', { name: 'Plan' }))
+
+    expect(screen.getByRole('heading', { name: 'Plan' })).toBeInTheDocument()
+    expect(screen.queryByRole('heading', { name: 'Home' })).toBeNull()
+    const planScroll = document.querySelector('.screen-main')
+    expect(planScroll).toBeTruthy()
+    expect(planScroll).not.toBe(homeScroll)
+    expect(document.querySelectorAll('.screen-main')).toHaveLength(1)
+
+    // Dock is an in-flow footer of the shell, never inside the scroll
+    // container, so iOS Safari's toolbar cannot hide it on long pages.
+    const shell = document.querySelector('.app-shell')
+    expect(nav.parentElement).toBe(shell)
+    expect(planScroll?.contains(nav)).toBe(false)
+    const appBody = document.querySelector('.app-body')
+    expect(appBody).toBeTruthy()
+    expect(
+      (appBody?.compareDocumentPosition(nav) ?? 0) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
   })
 
   it('blocks every route while locked and unlocks with the keypad', async () => {

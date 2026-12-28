@@ -1,4 +1,4 @@
-@import './ui/tokens.css';
+@import "./ui/tokens.css";
 
 :root {
   background: #08121a;
@@ -18,30 +18,36 @@
 }
 
 html,
-body,
-#root {
+body {
   height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
 }
 
 body {
   background: #08121a;
   margin: 0;
   min-width: 320px;
-  /* The document never scrolls; only .screen-main does. This keeps the
-     fixed dock pinned on iOS Safari, where body scroll/bounce and URL-bar
-     resizing otherwise make fixed elements lag or drift. */
-  overflow: hidden;
-  overscroll-behavior: none;
-  position: fixed;
-  inset: 0;
   width: 100%;
 }
 
+/* The document never scrolls; only .screen-main does. The shell is sized
+   to the SMALL viewport height so iOS Safari's bottom toolbar can never
+   cover the in-flow dock: 100vh overshoots behind the toolbar and 100dvh
+   tracks the large/dynamic viewport on long pages, which is how the old
+   position:fixed dock ended up hidden below the toolbar. vh is the base for very old engines; @supports blocks below upgrade to
+   svh on modern engines and -webkit-fill-available on older Safari
+   (iPhone 8 era). Supports blocks, not a plain cascade, because CSS
+   minifiers drop 'duplicate' height declarations. When Safari's toolbar collapses there may be a small ground
+   band below the dock — acceptable; the dock is always visible. */
 #root {
   background: var(--surface-ground);
   border-inline: 1px solid var(--surface-border);
+  height: 100vh;
   margin: 0 auto;
   max-width: 640px;
+  overflow: hidden;
+  position: relative;
 }
 
 h1,
@@ -60,4 +66,19 @@ button,
 input,
 select {
   font-family: inherit;
+}
+
+/* Older Safari without svh: fill-available tracks the visible height
+   instead of overshooting behind the toolbar like 100vh. In a supports
+   block because CSS minifiers drop it as a duplicate height otherwise. */
+@supports (height: 100svh) {
+  #root {
+    height: 100svh;
+  }
+}
+
+@supports not (height: 100svh) {
+  #root {
+    height: -webkit-fill-available;
+  }
 }

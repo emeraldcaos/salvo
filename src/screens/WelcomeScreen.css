@@ -23,12 +23,7 @@
   padding: 0 var(--space-4);
   transition:
     background-color var(--motion-fast) var(--ease-out),
-    color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
-}
-
-.welcome-language-option:active {
-  transform: scale(0.98);
+    color var(--motion-fast) var(--ease-out);
 }
 
 .welcome-language-option--active {
@@ -72,7 +67,7 @@
 .welcome-reasons li::before {
   background: var(--primary);
   border-radius: 50%;
-  content: '';
+  content: "";
   flex: 0 0 auto;
   height: 8px;
   width: 8px;

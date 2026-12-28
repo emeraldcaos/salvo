@@ -1,15 +1,9 @@
 .home-plan-screen {
-  gap: var(--space-4);
+  gap: var(--space-3);
   margin: 0 auto;
   max-width: 560px;
-  padding: var(--space-3) var(--space-4) var(--dock-clearance);
+  padding: var(--space-2) var(--space-4) var(--space-4);
   width: 100%;
-}
-
-.screen-heading {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
 }
 
 .hero-card,
@@ -17,14 +11,14 @@
   border: 1px solid var(--surface-border);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
 }
 
 .hero-card {
   background: var(--primary-deep);
   border-color: var(--primary-soft);
   border-radius: var(--radius-hero);
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .hero-card__heading {
@@ -40,9 +34,9 @@
   color: var(--on-primary);
   display: flex;
   flex: 0 0 auto;
-  height: 44px;
+  height: 36px;
   justify-content: center;
-  width: 44px;
+  width: 36px;
 }
 
 .hero-card h2,
@@ -56,7 +50,7 @@
   background: var(--surface-inset);
   border: 1px solid var(--surface-border);
   border-radius: var(--radius-card);
-  padding: var(--space-3);
+  padding: var(--space-2) var(--space-3);
 }
 
 .message-preview p {
@@ -68,13 +62,13 @@
   font-size: var(--type-meta);
   font-weight: 700;
   line-height: var(--type-meta-line);
-  margin-bottom: var(--space-2) !important;
+  margin-bottom: var(--space-1) !important;
 }
 
 .surface-card {
   background: var(--surface-raised);
   border-radius: var(--radius-hero);
-  padding: var(--space-4);
+  padding: var(--space-3);
 }
 
 .surface-card__heading {
@@ -100,12 +94,10 @@
   flex-direction: column;
   font: inherit;
   gap: var(--space-2);
-  min-height: 96px;
+  min-height: 84px;
   padding: var(--space-3);
   text-align: left;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out);
 }
 
 .shortcut-card .ui-icon {
@@ -116,7 +108,6 @@
 
 .shortcut-card:active {
   background: var(--surface-raised-2);
-  transform: scale(0.98);
 }
 
 .shortcut-card:focus-visible,
@@ -159,18 +150,15 @@
   display: flex;
   font: inherit;
   gap: var(--space-3);
-  min-height: 64px;
-  padding: var(--space-3) var(--space-4);
+  min-height: 60px;
+  padding: var(--space-2) var(--space-3);
   text-align: left;
-  transition:
-    background-color var(--motion-fast) var(--ease-out),
-    transform var(--motion-fast) var(--ease-out);
+  transition: background-color var(--motion-fast) var(--ease-out);
   width: 100%;
 }
 
 .plan-row:active:not(:disabled) {
   background: var(--surface-raised-2);
-  transform: scale(0.98);
 }
 
 .plan-row:disabled {
@@ -247,7 +235,7 @@
 
 @media (max-width: 420px) {
   .shortcut-card {
-    min-height: 92px;
+    min-height: 80px;
   }
 }
 

@@ -28,10 +28,6 @@ export function HomeScreen({ messages }: HomeScreenProps) {
 
   return (
     <main className="ui-screen screen-main home-plan-screen">
-      <header className="screen-heading">
-        <h1>{messages.screens.home.title}</h1>
-        <Muted>{home.subtitle}</Muted>
-      </header>
 
       {plan.status === 'loading' ? (
         <p className="plan-state" role="status">

@@ -39,10 +39,8 @@ export interface LocaleMessages {
     label: string
     languages: Record<string, string>
   }
-  pwa: {
-    updateAvailable: string
-    updateNow: string
-    dismissUpdate: string
+  build: {
+    label: string
   }
   welcome: {
     eyebrow: string
@@ -77,16 +75,13 @@ export interface LocaleMessages {
     settings: string
   }
   screens: {
-    home: { title: string; description: string }
-    plan: { title: string; description: string }
-    help: { title: string; description: string }
+    help: { description: string }
     alerts: { title: string; description: string }
-    rights: { title: string; description: string }
-    settings: { title: string; description: string }
+    rights: { description: string }
+    settings: { description: string }
     verifier: { title: string; description: string }
   }
   home: {
-    subtitle: string
     emergencyTitle: string
     emergencyDescription: string
     messagePreviewLabel: string
@@ -105,7 +100,6 @@ export interface LocaleMessages {
     helpDescription: string
   }
   plan: {
-    subtitle: string
     hint: string
     progress: string
     familySection: string

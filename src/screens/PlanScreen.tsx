@@ -58,10 +58,6 @@ export function PlanScreen({ messages }: PlanScreenProps) {
 
   return (
     <main className="ui-screen screen-main home-plan-screen">
-      <header className="screen-heading">
-        <h1>{messages.screens.plan.title}</h1>
-        <Muted>{copy.subtitle}</Muted>
-      </header>
 
       <section className="surface-card" aria-label={progressLabel}>
         <div className="surface-card__heading">

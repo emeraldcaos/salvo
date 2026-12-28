@@ -1,0 +1,45 @@
+.settings-language-options {
+  display: grid;
+  gap: var(--space-2);
+  grid-template-columns: 1fr 1fr;
+  margin-top: var(--space-2);
+}
+
+.settings-language-option {
+  background: var(--surface-raised);
+  border: 1px solid var(--surface-line);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--type-body);
+  font-weight: 700;
+  min-height: var(--touch-primary);
+  padding: 0 var(--space-4);
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.settings-language-option--active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.settings-language-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-language-option {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .settings-language-option {
+    border: 1px solid ButtonText;
+  }
+}

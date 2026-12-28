@@ -48,10 +48,8 @@ const es: LocaleMessages = {
       es: 'Español',
     },
   },
-  pwa: {
-    updateAvailable: 'Hay una actualización lista para instalar.',
-    updateNow: 'Actualizar ahora',
-    dismissUpdate: 'Ahora no',
+  build: {
+    label: 'Versión',
   },
   welcome: {
     eyebrow: 'Bienvenida y bienvenido',
@@ -106,16 +104,7 @@ const es: LocaleMessages = {
     settings: 'Ajustes',
   },
   screens: {
-    home: {
-      title: 'Inicio',
-      description: 'Aquí estarán tus herramientas de emergencia y tu plan.',
-    },
-    plan: {
-      title: 'Plan',
-      description: 'Aquí estará tu lista de preparación en el dispositivo.',
-    },
     help: {
-      title: 'Buscar ayuda',
       description: 'Aquí estará el directorio de ayuda local.',
     },
     alerts: {
@@ -123,11 +112,9 @@ const es: LocaleMessages = {
       description: 'Aquí estarán las alertas verificadas cercanas.',
     },
     rights: {
-      title: 'Conoce tus derechos',
       description: 'Aquí estarán los guiones y la tarjeta para mostrar.',
     },
     settings: {
-      title: 'Ajustes y privacidad',
       description: 'Aquí estarán el PIN, el borrado y la privacidad.',
     },
     verifier: {
@@ -137,7 +124,6 @@ const es: LocaleMessages = {
     },
   },
   home: {
-    subtitle: 'Tu plan, guardado en este teléfono.',
     emergencyTitle: 'Mensaje de emergencia',
     emergencyDescription:
       'Ten listo un mensaje corto para las personas de más confianza.',
@@ -160,7 +146,6 @@ const es: LocaleMessages = {
     helpDescription: 'Ayuda legal y apoyo familiar',
   },
   plan: {
-    subtitle: 'Una lista tranquila para tu familia.',
     hint: 'Toca una fila para marcarla lista o pendiente.',
     progress: '{done} de {total} listos',
     familySection: 'Plan familiar',

@@ -47,10 +47,8 @@ const en: LocaleMessages = {
       es: 'Spanish',
     },
   },
-  pwa: {
-    updateAvailable: 'An update is ready to install.',
-    updateNow: 'Update now',
-    dismissUpdate: 'Not now',
+  build: {
+    label: 'Build',
   },
   welcome: {
     eyebrow: 'Welcome',
@@ -105,16 +103,7 @@ const en: LocaleMessages = {
     settings: 'Settings',
   },
   screens: {
-    home: {
-      title: 'Home',
-      description: 'Your emergency tools and plan summary will live here.',
-    },
-    plan: {
-      title: 'Plan',
-      description: 'Your on-device checklist will live here.',
-    },
     help: {
-      title: 'Find help',
       description: 'The local help directory will live here.',
     },
     alerts: {
@@ -122,11 +111,9 @@ const en: LocaleMessages = {
       description: 'Nearby verified alerts will live here.',
     },
     rights: {
-      title: 'Know your rights',
       description: 'Rights scripts and the officer card will live here.',
     },
     settings: {
-      title: 'Settings and privacy',
       description: 'PIN, wipe, and privacy controls will live here.',
     },
     verifier: {
@@ -136,7 +123,6 @@ const en: LocaleMessages = {
     },
   },
   home: {
-    subtitle: 'Your plan, kept on this phone.',
     emergencyTitle: 'Emergency message',
     emergencyDescription:
       'Keep a short message ready for the people you trust most.',
@@ -158,7 +144,6 @@ const en: LocaleMessages = {
     helpDescription: 'Legal aid and family support',
   },
   plan: {
-    subtitle: 'A calm checklist for your family.',
     hint: 'Tap a row to mark it done or to do.',
     progress: '{done} of {total} done',
     familySection: 'Family plan',
